@@ -1,0 +1,95 @@
+# Pixelle-Video Enhanced Agent — Runtime Configuration
+agent:
+  name: pixelle-video-enhanced
+  version: "1.0.0"
+  cluster: A
+  description: "AI video generation with CogVideoX, quality evaluation, and self-improving research"
+
+server:
+  host: "0.0.0.0"
+  port: 7802
+  log_level: "info"
+  start_scheduler: true
+
+output:
+  dir: "data/outputs"
+  benchmark_dir: "data/benchmarks"
+  format: "mp4"
+
+video_generation:
+  video_backend: "auto"           # auto | cogvideox | animatediff | wan21
+  cogvideox_model_id: "THUDM/CogVideoX-5b"
+  cogvideox_2b_model_id: "THUDM/CogVideoX-2b"
+  animatediff_base_model: "emilianJR/epiCRealism"
+  wan21_model_id: "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
+  default_num_frames: 49
+  default_fps: 8
+  default_num_inference_steps: 50
+  default_guidance_scale: 6.0
+  default_width: 480
+  default_height: 320
+  max_frames: 300
+  vram_threshold_cogvideox_gb: 18.0
+  vram_threshold_animatediff_gb: 8.0
+
+quality_analysis:
+  clip_score_threshold: 0.20
+  psnr_threshold_db: 25.0
+  min_frames_for_fvd: 8
+  clip_model_id: "openai/clip-vit-large-patch14"
+  sample_frames_for_clip: 8
+
+improvement_proposer:
+  top_k_papers: 10
+  top_k_proposals: 5
+  brain_file: "SECOND-KNOWLEDGE-BRAIN.md"
+  min_citation_confidence: 0.5
+
+benchmark:
+  output_dir: "data/benchmarks"
+  fvd_improvement_threshold: 0.05
+  clip_improvement_threshold: 0.01
+  psnr_improvement_threshold: 1.0
+
+pipeline:
+  max_improvement_retries: 3
+  apply_improvements_default: false
+
+llm:
+  primary_provider: "claude"
+  fallback_provider: "openai"
+  offline_provider: "ollama"
+  claude_model: "claude-opus-4-8"
+  openai_model: "gpt-4o"
+  ollama_model: "llama3"
+  ollama_base_url: "http://localhost:11434"
+  max_tokens: 1200
+  temperature: 0.3
+  max_retries: 3
+
+hf_models:
+  cache_dir: "./models"
+  idle_unload_seconds: 600
+  device: "auto"  # auto | cuda | cpu
+  preload: ["minilm"]
+  models:
+    bge_large: "BAAI/bge-large-en-v1.5"
+    bge_reranker: "BAAI/bge-reranker-large"
+    minilm: "sentence-transformers/all-MiniLM-L6-v2"
+    bart_cnn: "facebook/bart-large-cnn"
+    clip: "openai/clip-vit-large-patch14"
+
+knowledge_updater:
+  schedule: "0 6 * * *"
+  arxiv_categories: ["cs.CV", "cs.MM"]
+  arxiv_max_results: 50
+  s2_max_results: 20
+  recency_window_days: 90
+  recency_weight: 0.6
+  relevance_weight: 0.4
+  max_new_entries_per_run: 20
+  brain_file: "SECOND-KNOWLEDGE-BRAIN.md"
+
+memory:
+  db_path: "data/pixelle_agent.db"
+  cost_report_days: 30

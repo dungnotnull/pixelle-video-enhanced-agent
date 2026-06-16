@@ -1,0 +1,1 @@
+Fork repo AIDC-AI/Pixelle-Video opensource repo, tham khảo thêm các repo public khác như rtk... để upgrade và custom, thêm agent chuyên research paper hay document liên quan để đưa ra cải tiến đề xuất cho bài toán tối ưu

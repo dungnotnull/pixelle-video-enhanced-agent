@@ -1,0 +1,51 @@
+# ── Core Framework ───────────────────────────────────────────────────────────
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.8.2
+click==8.1.7
+python-dotenv==1.0.1
+pyyaml==6.0.2
+aiohttp==3.10.5
+
+# ── LLM APIs ─────────────────────────────────────────────────────────────────
+anthropic==0.34.2
+openai==1.47.0
+
+# ── HuggingFace ──────────────────────────────────────────────────────────────
+transformers==4.44.2
+torch==2.4.1
+torchvision==0.19.1
+diffusers==0.30.2
+accelerate==0.34.2
+sentence-transformers==3.1.1
+huggingface-hub==0.25.0
+tokenizers==0.19.1
+
+# ── Video Processing ─────────────────────────────────────────────────────────
+opencv-python-headless==4.10.0.84
+Pillow==10.4.0
+imageio==2.35.1
+imageio-ffmpeg==0.5.1
+torchmetrics==1.4.2
+
+# ── NLP / ML ─────────────────────────────────────────────────────────────────
+numpy==1.26.4
+scikit-learn==1.5.2
+faiss-cpu==1.8.0
+
+# ── Scheduling ───────────────────────────────────────────────────────────────
+APScheduler==3.10.4
+
+# ── Tokenization ─────────────────────────────────────────────────────────────
+tiktoken==0.7.0
+
+# ── Database ─────────────────────────────────────────────────────────────────
+# sqlite3 — built-in
+
+# ── Testing ──────────────────────────────────────────────────────────────────
+pytest==8.3.3
+pytest-asyncio==0.24.0
+
+# ── Optional: Alternative video backends ─────────────────────────────────────
+# xformers==0.0.27.post2    # for memory-efficient attention in diffusion models
+# bitsandbytes==0.43.3      # for 8-bit quantization on older GPUs

@@ -1,0 +1,102 @@
+version: "3.9"
+
+services:
+  pixelle-agent:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: pixelle-video-enhanced:latest
+    container_name: pixelle-agent
+    ports:
+      - "7802:7802"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - CLAUDE_MODEL=${CLAUDE_MODEL:-claude-opus-4-8}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o}
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3}
+      - PRIVACY_MODE=${PRIVACY_MODE:-false}
+      - HF_TOKEN=${HF_TOKEN:-}
+      - HF_HOME=/app/models
+      - DATA_DIR=/app/data
+      - MODELS_DIR=/app/models
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    volumes:
+      - pixelle_output:/app/data
+      - pixelle_models:/app/models
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7802/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - pixelle-net
+    command: ["python", "-m", "agent.main", "serve", "--start-scheduler"]
+    profiles:
+      - default
+
+  pixelle-agent-gpu:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: pixelle-video-enhanced:latest
+    container_name: pixelle-agent-gpu
+    ports:
+      - "7802:7802"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - CLAUDE_MODEL=${CLAUDE_MODEL:-claude-opus-4-8}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o}
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3}
+      - PRIVACY_MODE=${PRIVACY_MODE:-false}
+      - HF_TOKEN=${HF_TOKEN:-}
+      - HF_HOME=/app/models
+      - DATA_DIR=/app/data
+      - MODELS_DIR=/app/models
+    volumes:
+      - pixelle_output:/app/data
+      - pixelle_models:/app/models
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - pixelle-net
+    command: ["python", "-m", "agent.main", "serve", "--start-scheduler"]
+    profiles:
+      - gpu
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: pixelle-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - pixelle_ollama_models:/root/.ollama
+    restart: unless-stopped
+    networks:
+      - pixelle-net
+    profiles:
+      - default
+      - gpu
+
+volumes:
+  pixelle_output:
+    driver: local
+  pixelle_models:
+    driver: local
+  pixelle_ollama_models:
+    driver: local
+
+networks:
+  pixelle-net:
+    driver: bridge
